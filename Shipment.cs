@@ -129,28 +129,6 @@ public abstract partial class Shipment
 }
 #endregion
 
-#region Shared: tracking members (from Assignment 03)
-public abstract partial class Shipment
-{
-{
-    private string _trackingStatus = "In Transit";
-
-    public string TrackingStatus => _trackingStatus;
-
-    public string GetTrackingStatus() => _trackingStatus;
-
-    public void UpdateTrackingStatus(string newStatus)
-    {
-        if (string.IsNullOrWhiteSpace(newStatus)) throw new ArgumentException("Tracking status cannot be empty.");
-        _trackingStatus = newStatus;
-        OnTrackingStatusChanged(newStatus);
-    }
-
-    // The implementation of the partial method declared in Shipment.cs. Declaration and
-    // implementation are in different files but the same class.
-}
-#endregion
-
 #region Shared: shipment types from Assignment 03
 public class StandardShipment : Shipment
 {
