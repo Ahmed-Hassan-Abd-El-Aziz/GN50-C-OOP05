@@ -22,6 +22,20 @@ public static class DeliveryUtilities
 }
 #endregion
 
+#region Requirement 8
+// 8 Extension Methods Create a static class named ShipmentExtensions. Add string
+// GetSummary(this Shipment shipment). The summary must contain Tracking Code, Shipment Type,
+// Weight, and Tracking Status. Add bool IsDelivered(this Shipment shipment). Return true only when
+// the tracking status is Delivered.
+public static class ShipmentExtensions
+{
+    public static string GetSummary(this Shipment shipment) =>
+        $"{shipment.TrackingCode} | {shipment.ShipmentType} | {shipment.Weight} KG | {shipment.TrackingStatus}";
+
+    public static bool IsDelivered(this Shipment shipment) => shipment.TrackingStatus == "Delivered";
+}
+#endregion
+
 internal class Program
 {
     static void Main(string[] args)
