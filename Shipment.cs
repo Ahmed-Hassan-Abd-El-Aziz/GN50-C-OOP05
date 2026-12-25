@@ -195,3 +195,15 @@ public class DeliveryCenter
     }
 }
 #endregion
+
+#region Requirement 1
+// 1 Object Copying. Add object-copying functionality to the Shipment class. Create a method
+// Shipment CopyShipment(). The method should create a copy of the current shipment. Demonstrate the
+// difference between assigning one object variable to another and creating an actual copy.
+public abstract partial class Shipment
+{
+    // A real copy: a second object with the same values. Assigning one variable to another only
+    // copies the reference, so both names still point at the same object.
+    public Shipment CopyShipment() => (Shipment)MemberwiseClone();
+}
+#endregion
