@@ -1,0 +1,197 @@
+namespace GN50_C_OOP05;
+
+// Assignment 05 - Smart Delivery Management System (object copying, shallow and deep copy, static
+// members, extension methods, partial classes and methods).
+// Builds on Assignment 04 (GN50-C#OOP04): the abstract Shipment, ITrackable, IInsurable,
+// DeliveryReport and DeliveryCenter from that assignment are kept as they were.
+
+#region Assignment 04 base
+public class DeliveryAddress
+{
+    public DeliveryAddress(string city, string street, int number)
+    {
+        City = city;
+        Street = street;
+        Number = number;
+    }
+
+    public string City { get; set; }
+    public string Street { get; set; }
+    public int Number { get; set; }
+
+    public override string ToString() => $"{Number} {Street}, {City}";
+}
+
+public interface ITrackable
+{
+    string GetTrackingStatus();
+}
+
+public interface IInsurable
+{
+    decimal CalculateInsurance();
+}
+
+public abstract partial class Shipment
+{
+    protected Shipment(string trackingCode, string description, decimal weight, decimal deliveryFee,
+        DeliveryAddress destination)
+    {
+        if (string.IsNullOrWhiteSpace(trackingCode)) throw new ArgumentException("Tracking code cannot be empty.");
+        if (weight <= 0) throw new ArgumentException("Weight must be greater than zero.");
+        if (deliveryFee < 0) throw new ArgumentException("Delivery fee cannot be negative.");
+        if (destination is null) throw new ArgumentNullException(nameof(destination));
+
+        TrackingCode = trackingCode;
+        Description = description;
+        Weight = weight;
+        DeliveryFee = deliveryFee;
+        Destination = destination;
+        OnShipmentCreated();
+    }
+
+    public string TrackingCode { get; }
+    public string Description { get; }
+    public decimal Weight { get; protected set; }
+    public decimal DeliveryFee { get; }
+    public DeliveryAddress Destination { get; set; }
+
+    // Tracking state lives here so the extension methods can read it; requirement 9 moves the
+    // tracking behaviour into the second part of this class.
+    public string TrackingStatus { get; private set; } = "In Transit";
+
+    public abstract decimal EstimatedCost { get; }
+
+    public abstract void PrintShipment();
+
+    public void UpdateWeight(decimal weight)
+    {
+        if (weight <= 0) throw new ArgumentException("Weight must be greater than zero.");
+        Weight = weight;
+    }
+
+    public void UpdateWeight(decimal weight, decimal extraPackingWeight) => UpdateWeight(weight + extraPackingWeight);
+
+    // Declared here, implemented in the part of the class that owns the shipment counter.
+    partial void OnShipmentCreated();
+}
+
+public partial class StandardShipment : Shipment, ITrackable, IInsurable
+{
+    public StandardShipment(string trackingCode, string description, decimal weight, decimal deliveryFee, DeliveryAddress destination)
+        : base(trackingCode, description, weight, deliveryFee, destination) { }
+
+    public override decimal EstimatedCost => DeliveryFee + Weight * 5;
+
+    public override void PrintShipment()
+    {
+        Console.WriteLine("Standard Shipment");
+        Console.WriteLine();
+        Console.WriteLine($"Tracking Code : {TrackingCode}");
+        Console.WriteLine($"Description   : {Description}");
+        Console.WriteLine($"Estimated Cost: {EstimatedCost} EGP");
+    }
+
+    public string GetTrackingStatus() => $"Shipment {TrackingCode} is Ready.";
+
+    public decimal CalculateInsurance() => EstimatedCost * 0.05m;
+}
+
+public partial class ExpressShipment : Shipment, ITrackable, IInsurable
+{
+    public ExpressShipment(string trackingCode, string description, decimal weight, decimal deliveryFee,
+        DeliveryAddress destination, decimal extraFee)
+        : base(trackingCode, description, weight, deliveryFee, destination)
+    {
+        if (extraFee < 0) throw new ArgumentException("Extra fee cannot be negative.");
+        ExtraFee = extraFee;
+    }
+
+    public decimal ExtraFee { get; }
+
+    public override decimal EstimatedCost => DeliveryFee + Weight * 5 + ExtraFee;
+
+    public override void PrintShipment()
+    {
+        Console.WriteLine("Express Shipment");
+        Console.WriteLine();
+        Console.WriteLine($"Tracking Code : {TrackingCode}");
+        Console.WriteLine($"Extra Fee     : {ExtraFee} EGP");
+        Console.WriteLine($"Estimated Cost: {EstimatedCost} EGP");
+    }
+
+    public string GetTrackingStatus() => $"Shipment {TrackingCode} is Out for Delivery.";
+
+    public decimal CalculateInsurance() => EstimatedCost * 0.08m;
+}
+
+public partial class InternationalShipment : Shipment, ITrackable, IInsurable
+{
+    public InternationalShipment(string trackingCode, string description, decimal weight, decimal deliveryFee,
+        DeliveryAddress destination, string destinationCountry, decimal customsFee)
+        : base(trackingCode, description, weight, deliveryFee, destination)
+    {
+        if (string.IsNullOrWhiteSpace(destinationCountry)) throw new ArgumentException("Destination country cannot be empty.");
+        if (customsFee < 0) throw new ArgumentException("Customs fee cannot be negative.");
+        DestinationCountry = destinationCountry;
+        CustomsFee = customsFee;
+    }
+
+    public string DestinationCountry { get; }
+    public decimal CustomsFee { get; }
+
+    public override decimal EstimatedCost => DeliveryFee + Weight * 5 + CustomsFee;
+
+    public override void PrintShipment()
+    {
+        Console.WriteLine("International Shipment");
+        Console.WriteLine();
+        Console.WriteLine($"Tracking Code        : {TrackingCode}");
+        Console.WriteLine($"Destination Country  : {DestinationCountry}");
+        Console.WriteLine($"Estimated Cost       : {EstimatedCost} EGP");
+    }
+
+    public string GetTrackingStatus() => $"Shipment {TrackingCode} has been Delivered.";
+
+    public decimal CalculateInsurance() => EstimatedCost * 0.12m;
+}
+
+public static class DeliveryReport
+{
+    public static void PrintShipment(ITrackable shipment) => Console.WriteLine(shipment.GetTrackingStatus());
+
+    public static void PrintInsurance(IInsurable shipment) =>
+        Console.WriteLine($"{shipment.GetType().Name} Insurance : {shipment.CalculateInsurance():N2} EGP");
+}
+
+public class DeliveryCenter
+{
+    private readonly List<Shipment> _shipments = new();
+
+    public void AddShipment(Shipment shipment)
+    {
+        if (shipment is null) throw new ArgumentNullException(nameof(shipment));
+        _shipments.Add(shipment);
+    }
+
+    public void PrintAllShipments()
+    {
+        foreach (Shipment shipment in _shipments)
+        {
+            shipment.PrintShipment();
+            Console.WriteLine();
+            Console.WriteLine("------------------------------------------");
+            Console.WriteLine();
+        }
+    }
+
+    public void PrintTrackingStatuses()
+    {
+        foreach (Shipment shipment in _shipments)
+        {
+            DeliveryReport.PrintShipment((ITrackable)shipment);
+            Console.WriteLine();
+        }
+    }
+}
+#endregion
