@@ -254,3 +254,11 @@ public abstract partial class Shipment
     }
 }
 #endregion
+#region Requirement 6
+// 6 Static Method. Add: static int GetTotalShipmentsCreated(). Return the total number of shipment
+// objects created. Call the method without creating a Shipment object just to access the method.
+public abstract partial class Shipment
+{
+    public static int GetTotalShipmentsCreated() => TotalShipmentsCreated;
+}
+#endregion
