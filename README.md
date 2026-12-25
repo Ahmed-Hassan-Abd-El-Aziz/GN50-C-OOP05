@@ -1,5 +1,13 @@
 # GN50-C#OOP05
 
+## Source
+
+OOP Assignment 05
+
+## What this assignment covers
+
+CopyShipment creates a real copy, ShallowCopy keeps the same DeliveryAddress, DeepCopy creates a new one, a static TotalShipmentsCreated counts every shipment, the extension methods GetSummary and IsDelivered add behaviour from outside, and the tracking half of the class lives in a second file of the partial Shipment class.
+
 **The answers are on the `Assignment` branch.** `main` holds the project scaffolding only;
 the pull request from `Assignment` into `Dev` is where the review happens.
 
