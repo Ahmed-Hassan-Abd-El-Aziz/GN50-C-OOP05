@@ -22,5 +22,7 @@ public abstract partial class Shipment
 
     // The implementation of the partial method declared in Shipment.cs. Declaration and
     // implementation sit in different files but belong to the same class.
+    partial void OnTrackingStatusChanged(string newStatus) =>
+        Console.WriteLine($"Tracking status changed to: {newStatus}");
 }
 #endregion
