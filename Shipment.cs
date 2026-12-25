@@ -216,3 +216,17 @@ public abstract partial class Shipment
     public Shipment ShallowCopy() => (Shipment)MemberwiseClone();
 }
 #endregion
+#region Requirement 3
+// 3 Deep Copy. Create Shipment DeepCopy(). The Deep Copy must create a new Shipment and a new
+// DeliveryAddress. Change the address of the copied shipment; the original address must remain
+// unchanged.
+public abstract partial class Shipment
+{
+    public Shipment DeepCopy()
+    {
+        var copy = (Shipment)MemberwiseClone();
+        copy.Destination = new DeliveryAddress(Destination.City, Destination.Street, Destination.Number);
+        return copy;
+    }
+}
+#endregion
