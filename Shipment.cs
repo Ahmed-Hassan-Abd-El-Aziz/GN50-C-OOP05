@@ -20,6 +20,55 @@ public class DeliveryAddress
 }
 #endregion
 
+#region Requirement 1
+// 1 Object Copying Add object-copying functionality to the Shipment class. Create a method
+// Shipment CopyShipment(). The method should create a copy of the current shipment. Demonstrate
+// the difference between assigning one object variable to another and creating an actual copy.
+public abstract partial class Shipment
+{
+    protected Shipment(string trackingCode, string description, decimal weight, decimal deliveryFee,
+        DeliveryAddress destination)
+    {
+        if (string.IsNullOrWhiteSpace(trackingCode)) throw new ArgumentException("Tracking code cannot be empty.");
+        if (weight <= 0) throw new ArgumentException("Weight must be greater than zero.");
+        TrackingCode = trackingCode;
+        Description = description;
+        Weight = weight;
+        DeliveryFee = deliveryFee;
+        Destination = destination;
+        OnShipmentCreated();
+    }
+
+    public string TrackingCode { get; }
+    public string Description { get; }
+    public decimal Weight { get; protected set; }
+    public decimal DeliveryFee { get; }
+    public DeliveryAddress Destination { get; set; }
+
+    public abstract string ShipmentType { get; }
+    public abstract decimal EstimatedCost { get; }
+
+    public void UpdateWeight(decimal weight)
+    {
+        if (weight <= 0) throw new ArgumentException("Weight must be greater than zero.");
+        Weight = weight;
+    }
+
+    public void UpdateWeight(decimal weight, decimal extraPackingWeight) => UpdateWeight(weight + extraPackingWeight);
+
+    public virtual void PrintShipment() =>
+        Console.WriteLine($"  {TrackingCode} | {ShipmentType} | {Weight} KG | {EstimatedCost:N2}");
+
+    // A real copy: a second object with the same values. Assigning one variable to another only
+    // copies the reference, so both names still point at this same object.
+    public Shipment CopyShipment() => (Shipment)MemberwiseClone();
+
+    // Declared here and implemented in the part of the class that owns the counter, so a shipment
+    // can register itself without this part knowing how the count is kept.
+    partial void OnShipmentCreated();
+}
+#endregion
+
 #region Shared: tracking members (from Assignment 03)
 public abstract partial class Shipment
 {
