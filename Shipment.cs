@@ -106,6 +106,20 @@ public abstract partial class Shipment
 }
 #endregion
 
+#region Requirement 5
+// 5 Static Constructor Add a static constructor to Shipment. Initialize the shipment counter and
+// display a message indicating that static initialization has happened. The static constructor must
+// not be called manually.
+public abstract partial class Shipment
+{
+    static Shipment()
+    {
+        TotalShipmentsCreated = 0;
+        Console.WriteLine("Shipment System Initialized");
+    }
+}
+#endregion
+
 #region Shared: tracking members (from Assignment 03)
 public abstract partial class Shipment
 {
