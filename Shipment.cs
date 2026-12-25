@@ -94,6 +94,18 @@ public abstract partial class Shipment
 }
 #endregion
 
+#region Requirement 4
+// 4 Static Field Add a static field to Shipment: TotalShipmentsCreated. It should keep track of the
+// total number of Shipment objects created. Every time a shipment is created, increment the
+// counter. The value must be shared between all shipment objects.
+public abstract partial class Shipment
+{
+    public static int TotalShipmentsCreated;
+
+    partial void OnShipmentCreated() => TotalShipmentsCreated++;
+}
+#endregion
+
 #region Shared: tracking members (from Assignment 03)
 public abstract partial class Shipment
 {
