@@ -69,6 +69,16 @@ public abstract partial class Shipment
 }
 #endregion
 
+#region Requirement 2
+// 2 Shallow Copy Create Shipment ShallowCopy(). Use MemberwiseClone() to create the copy. The
+// original and copied Shipment objects must be different objects. Their DeliveryAddress objects
+// must still reference the same object.
+public abstract partial class Shipment
+{
+    public Shipment ShallowCopy() => (Shipment)MemberwiseClone();
+}
+#endregion
+
 #region Shared: tracking members (from Assignment 03)
 public abstract partial class Shipment
 {
