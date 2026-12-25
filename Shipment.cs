@@ -129,6 +129,16 @@ public abstract partial class Shipment
 }
 #endregion
 
+#region Requirement 10
+// 10 Partial Method Declare a partial method: partial void OnTrackingStatusChanged(string
+// newStatus). Call it from UpdateTrackingStatus(). Implement the partial method in another part of
+// the Shipment class. Display a message when the tracking status changes.
+public abstract partial class Shipment
+{
+    partial void OnTrackingStatusChanged(string newStatus);
+}
+#endregion
+
 #region Shared: shipment types from Assignment 03
 public class StandardShipment : Shipment
 {
